@@ -3,11 +3,6 @@ on:
   push:
     branches: [main, twrp]
   workflow_dispatch:
-    inputs:
-      publish:
-        type: boolean
-        description: Create a draft prerelease with the successful artifacts
-        default: false
 permissions:
   contents: read
 jobs:
@@ -97,6 +92,8 @@ jobs:
           done
           mkdir -p device/lenovo/X605F
           rsync -a --exclude=.git --exclude=.github "$GITHUB_WORKSPACE/" device/lenovo/X605F/
+          # Build number and commit shown by TWRP (version suffix), as LibreHU does, so that a flash can be checked
+          echo "TW_DEVICE_VERSION := X605F-b${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" >> device/lenovo/X605F/BoardConfig.mk
           get_tree() {
             local dst=$1 repo=$2 rev=$3
             mkdir -p "$dst"
@@ -149,20 +146,32 @@ jobs:
         with:
           path: /home/runner/.ccache
           key: twrp-X605F-ccache-${{ github.sha }}
-  publish:
+  # One public prerelease per successful build (twrp-build-<run>), as LibreHU publishes its TWRP builds.
+  release:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish
     permissions:
       contents: write
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: twrp-X605F
           path: flash
-      - name: Stage draft release
+      - name: Prerelease of the build
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           (cd flash && sha256sum -c SHA256SUMS)
-          gh release create "twrp-X605F-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "TWRP X605F #$GITHUB_RUN_NUMBER" --notes "Experimental. Hardware validation pending. Commit $GITHUB_SHA." flash/*
+          {
+            echo "Branch \`$BRANCH\`, commit $GITHUB_SHA."
+            echo "Version suffix shown by TWRP: \`X605F-b$GITHUB_RUN_NUMBER-${GITHUB_SHA::7}\`."
+            echo
+            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the TeamWin prebuilt kernel."
+            echo "Experimental: not tested on the tablet. Flashing needs an unlocked bootloader and a backup of the stock recovery."
+            echo
+            echo "- \`twrp-X605F.img\`: recovery image. Check it with \`sha256sum -c SHA256SUMS\`."
+          } > notes.md
+          gh release create "twrp-build-$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "TWRP X605F build $GITHUB_RUN_NUMBER ($BRANCH)" --notes-file notes.md flash/*

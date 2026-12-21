@@ -1,4 +1,4 @@
-name: Stage a previous X605F build
+name: Publish an existing X605F TWRP build
 on:
   workflow_dispatch:
     inputs:
@@ -29,18 +29,32 @@ jobs:
             (.head_branch == "main" or .head_branch == "twrp") and
             .conclusion == "success"
           ' run.json
-          echo "sha=$(jq -r .head_sha run.json)" >> "$GITHUB_OUTPUT"
+          {
+            echo "sha=$(jq -r .head_sha run.json)"
+            echo "number=$(jq -r .run_number run.json)"
+            echo "branch=$(jq -r .head_branch run.json)"
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
           name: twrp-X605F
           path: flash
-      - name: Draft release
+      - name: Prerelease of the build
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.source.outputs.sha }}
-          RUN_ID: ${{ inputs.run_id }}
+          NUMBER: ${{ steps.source.outputs.number }}
+          BRANCH: ${{ steps.source.outputs.branch }}
         run: |
           (cd flash && sha256sum -c SHA256SUMS)
-          gh release create "twrp-X605F-$RUN_ID" --repo "$GITHUB_REPOSITORY" --target "$SHA" --draft --prerelease --title "X605F twrp-X605F run $RUN_ID" --notes "Experimental build at $SHA. Hardware validation pending." flash/*
+          {
+            echo "Branch \`$BRANCH\`, commit $SHA, build $NUMBER, published again from its artifact."
+            echo
+            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the TeamWin prebuilt kernel."
+            echo "Experimental: not tested on the tablet. Flashing needs an unlocked bootloader and a backup of the stock recovery."
+            echo
+            echo "- \`twrp-X605F.img\`: recovery image. Check it with \`sha256sum -c SHA256SUMS\`."
+          } > notes.md
+          gh release create "twrp-build-$NUMBER" --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease \
+            --title "TWRP X605F build $NUMBER ($BRANCH)" --notes-file notes.md flash/*

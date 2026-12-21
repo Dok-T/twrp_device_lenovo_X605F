@@ -2,7 +2,7 @@
 
 Based on [TeamWin android-9.0](https://github.com/TeamWin/android_device_lenovo_X605F/tree/c67d183eef7e84855309aa9f9e3e30a51a855914) by Yahoo-Mike. Upstream licensing remains applicable. This is an experimental independent build.
 
-Run Actions manually or include `[build]` in a push to main or twrp. The job restores the TeamWin kernel and decryption binaries at their recorded hashes and syncs Omni twrp-9.0 with the TeamWin commonsys dependency. The recovery uses the TeamWin prebuilt kernel, independently of the experimental 4.19 tree. No flash or automatic public release.
+Run Actions manually or include `[build]` in a push to main or twrp. The job restores the TeamWin kernel and decryption binaries at their recorded hashes and syncs Omni twrp-9.0 with the TeamWin commonsys dependency. The recovery uses the TeamWin prebuilt kernel, independently of the experimental 4.19 tree. Each successful build becomes a public prerelease `twrp-build-<run>`, as LibreHU publishes its TWRP builds; `publish-existing.yml` publishes a build of the last 14 days again from its artifact. TWRP shows the build number and commit in its version (`X605F-b<run>-<commit>`). No flash.
 
 Local builds need `bash tools/restore-prebuilts.sh` from this tree first. CI checks the 64 MiB image limit and retains the log and images for 14 days.
 
