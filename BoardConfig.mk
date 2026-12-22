@@ -100,6 +100,9 @@ TW_EXCLUDE_SUPERSU := true
 BOARD_HAS_NO_SELECT_BUTTON := true
 TW_HAS_EDL_MODE := true
 TW_INCLUDE_NTFS_3G := true
+# The ramdisk is loaded at 0x83600000 and has to end before the area reserved by Lenovo at 0x84500000 (15 MiB)
+TW_EXCLUDE_PYTHON := true
+TW_EXCLUDE_NANO := true
 
 # disable mouse cursor
 TW_INPUT_BLACKLIST := "hbtp_vm"

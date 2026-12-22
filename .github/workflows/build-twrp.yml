@@ -126,6 +126,12 @@ jobs:
           cd "$OUT_DIR/target/product/X605F"
           mkdir -p "$RUNNER_TEMP/flash"
           test -s recovery.img && test "$(stat -c %s recovery.img)" -le 67108864 || exit 1
+          python3 - recovery.img <<'EOF'
+          import struct, sys
+          size = struct.unpack_from("<I", open(sys.argv[1], "rb").read(20), 16)[0]
+          print(f"Ramdisk: {size} bytes, end {0x83600000 + size:#x}")
+          sys.exit("The ramdisk has to end below 0x84500000" if size > 0xf00000 else 0)
+          EOF
           cp recovery.img "$RUNNER_TEMP/flash/twrp-X605F.img"
           cd "$RUNNER_TEMP/flash"
           sha256sum * > SHA256SUMS
@@ -168,7 +174,7 @@ jobs:
             echo "Branch \`$BRANCH\`, commit $GITHUB_SHA."
             echo "Version suffix shown by TWRP: \`X605F-b$GITHUB_RUN_NUMBER-${GITHUB_SHA::7}\`."
             echo
-            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the TeamWin prebuilt kernel."
+            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the TeamWin prebuilt kernel (memory map corrected in its device trees)."
             echo "Experimental: not tested on the tablet. Flashing needs an unlocked bootloader and a backup of the stock recovery."
             echo
             echo "- \`twrp-X605F.img\`: recovery image. Check it with \`sha256sum -c SHA256SUMS\`."

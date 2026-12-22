@@ -8,6 +8,9 @@ trap 'rm -rf -- "$tmp"' EXIT
 git -C "$tmp" init -q
 git -C "$tmp" fetch --no-tags --depth=1 https://github.com/TeamWin/android_device_lenovo_X605F.git "$rev"
 test "$(git -C "$tmp" rev-parse FETCH_HEAD)" = "$rev"
+kernel=prebuilt/Image.gz-dtb
+# The fix below changes this file: start again from the original
+[[ ! -e $kernel ]] || rm -f -- "$kernel"
 while read -r sha file; do
   mkdir -p "$(dirname "$file")"
   if [[ ! -e "$file" ]]; then
@@ -41,3 +44,4 @@ e47ce5a9490050db9f58e85c5bc6d32bc22b6ba2 recovery/root/vendor/lib64/libdrmfs.so
 0536bf6f12c5fe9b8f50095380b494d9cac8aa30 recovery/root/vendor/lib64/libsecureui.so
 f7d697ca5bd3b54474fec8c018c5ca75391655bc recovery/root/vendor/lib64/libssd.so
 FILES
+python3 tools/fix-kernel-dtb.py "$kernel"
