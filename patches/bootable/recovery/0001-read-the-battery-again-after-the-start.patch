@@ -1,0 +1,24 @@
+Date: Sun, 27 Dec 2026 16:43:14 +0000
+Subject: [PATCH] Read the battery again after the start
+
+TWRP starts before the fuel gauge is ready. The gauge then gives 50, which TWRP
+kept on the screen for a minute. recovery.cpp of Android 9 describes the same
+case, "it reports value 50 as a fake capacity", and reads again every second,
+for ten seconds.
+
+---
+--- a/data.cpp
++++ b/data.cpp
+@@ -1050,7 +1050,11 @@ int DataManager::GetMagicValue(const string& varName, string& value)
+ 				else
+ 					charging = ' ';
+ 			}
+-			nextSecCheck = curTime.tv_sec + 60;
++			// The fuel gauge says 50 until it has loaded the profile of the battery, a few seconds after the start. Like
++			// the recovery of Google, read it again every second during the first ten seconds
++			struct timespec sinceStart;
++			clock_gettime(CLOCK_BOOTTIME, &sinceStart);
++			nextSecCheck = curTime.tv_sec + (lastVal == 50 && sinceStart.tv_sec < 10 ? 0 : 60);
+ 		}
+ 
+ 		sprintf(tmp, "%i%%%c", lastVal, charging);

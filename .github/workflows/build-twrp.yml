@@ -16,6 +16,7 @@ jobs:
       - name: Verify source dependencies
         run: |
           bash -n tools/restore-prebuilts.sh
+          bash -n tools/apply-patches.sh
           bash tools/restore-prebuilts.sh
           test -s prebuilt/Image.gz-dtb
           grep -q 'PRODUCT_DEVICE := X605F' omni_X605F.mk
@@ -104,6 +105,7 @@ jobs:
           }
           get_tree vendor/qcom/opensource/commonsys TeamWin/android_vendor_qcom_opensource_commonsys 2591a3afe7475e54f97110a190f6381a7587a12e
           test -d vendor/qcom/opensource/commonsys/cryptfs_hw
+          bash device/lenovo/X605F/tools/apply-patches.sh .
           df -h / /mnt
       - uses: actions/cache/restore@v5
         with:
