@@ -51,10 +51,10 @@ jobs:
           {
             echo "Branch \`$BRANCH\`, commit $SHA, build $NUMBER, published again from its artifact."
             echo
-            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the standard X605F 4.19 r52 kernel (dc2d11d629)."
+            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the standard X605F 4.19 kernel. Its revision is in \`tools/check-kernel.py\` of this commit."
             echo "Experimental: not tested on the tablet. Flashing needs an unlocked bootloader and a backup of the stock recovery."
             echo
             echo "- \`twrp-X605F.img\`: recovery image. Check it with \`sha256sum -c SHA256SUMS\`."
           } > notes.md
           gh release create "twrp-build-$NUMBER" --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease \
-            --title "TWRP X605F 4.19 r52 build $NUMBER ($BRANCH)" --notes-file notes.md flash/*
+            --title "TWRP X605F 4.19 build $NUMBER ($BRANCH)" --notes-file notes.md flash/*

@@ -17,6 +17,7 @@ jobs:
         run: |
           bash -n tools/restore-prebuilts.sh
           bash -n tools/apply-patches.sh
+          bash -n tools/build-e2fsck.sh
           bash tools/restore-prebuilts.sh
           test -s prebuilt/Image.gz-dtb
           grep -q 'PRODUCT_DEVICE := X605F' omni_X605F.mk
@@ -81,6 +82,9 @@ jobs:
           git config --global user.email "ci@x605f.invalid"
           git config --global color.ui false
 
+
+      - name: Build e2fsck 1.47.2
+        run: bash tools/build-e2fsck.sh
 
       - name: Sync Android sources
         working-directory: /mnt/android
@@ -170,10 +174,10 @@ jobs:
             echo "Branch \`$BRANCH\`, commit $GITHUB_SHA."
             echo "Version suffix shown by TWRP: \`X605F-k419-b$GITHUB_RUN_NUMBER-${GITHUB_SHA::7}\`."
             echo
-            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the standard X605F 4.19 r53 kernel (b22a728b6b)."
+            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the standard X605F 4.19 r54 kernel (672955457a)."
             echo "Experimental, untested on hardware. Try temporary boot first with an already unlocked device. Back up your data and recovery. Do not format or repair data if mounting fails."
             echo
             echo "- \`twrp-X605F.img\`: recovery image. Check it with \`sha256sum -c SHA256SUMS\`."
           } > notes.md
           gh release create "twrp-build-$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "TWRP X605F 4.19 r53 build $GITHUB_RUN_NUMBER ($BRANCH)" --notes-file notes.md flash/*
+            --title "TWRP X605F 4.19 r54 build $GITHUB_RUN_NUMBER ($BRANCH)" --notes-file notes.md flash/*
