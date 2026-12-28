@@ -53,8 +53,8 @@ BOARD_KERNEL_CMDLINE += androidboot.bootdevice=7824900.sdhci
 BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78af000 
 BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware_mnt/image 
 BOARD_KERNEL_CMDLINE += loop.max_part=7 
-BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=false 
-BOARD_KERNEL_CMDLINE += buildvariant=user
+BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=true
+BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc/7824900.sdhci
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 BOARD_KERNEL_TAGS_OFFSET := 0x0000100
 BOARD_RAMDISK_OFFSET := 0x01000000
@@ -95,6 +95,9 @@ BOARD_USES_QCOM_HARDWARE := true
 TARGET_RECOVERY_QCOM_RTC_FIX := true
 
 TW_USE_TOOLBOX := true
+# 4.19 uses ConfigFS, with ADB and MTP instead of the legacy mass-storage LUN.
+TW_EXCLUDE_DEFAULT_USB_INIT := true
+TW_NO_USB_STORAGE := true
 TW_EXCLUDE_TWRPAPP := true
 TW_EXCLUDE_SUPERSU := true
 BOARD_HAS_NO_SELECT_BUTTON := true

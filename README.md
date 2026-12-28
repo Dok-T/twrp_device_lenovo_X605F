@@ -2,9 +2,29 @@
 
 Based on [TeamWin android-9.0](https://github.com/TeamWin/android_device_lenovo_X605F/tree/c67d183eef7e84855309aa9f9e3e30a51a855914) by Yahoo-Mike. Upstream licensing remains applicable. This is an experimental independent build.
 
-Run Actions manually or include `[build]` in a push to main or twrp. The job restores the TeamWin kernel and decryption binaries at their recorded hashes and syncs Omni twrp-9.0 with the TeamWin commonsys dependency. The recovery uses the TeamWin prebuilt kernel, independently of the experimental 4.19 tree. `tools/fix-kernel-dtb.py` corrects the memory areas in its device trees: the bootloader loads the ramdisk at 0x83600000, which they removed from the memory. The kernel log of a 4.19 crash can be read in `/sys/fs/pstore`. Each successful build becomes a public prerelease `twrp-build-<run>`, as LibreHU publishes its TWRP builds; `publish-existing.yml` publishes a build of the last 14 days again from its artifact. TWRP shows the build number and commit in its version (`X605F-b<run>-<commit>`). No flash.
+## Experimental 4.19 recovery (Wi-Fi TB-X605F only)
 
-Local builds need `bash tools/restore-prebuilts.sh` from this tree first. CI checks the 64 MiB image limit and retains the log and images for 14 days.
+Run the existing **TWRP build (X605F)** workflow on `twrp-4.19`. A successful
+run publishes `twrp-X605F.img` and SHA256SUMS as a numbered prerelease.
+The version suffix is `X605F-k419-b<run>-<commit>`. The original 3.18 builds
+remain on their own branches. No automatic installation.
+
+This branch keeps Omni twrp-9.0, TeamWin commonsys and the verified TeamWin
+userspace binaries. It uses the standard [4.19 r52 kernel](https://github.com/Dok-T/android_kernel_lenovo_X605F/commit/dc2d11d6293fa1d0c01ad8e0b834fe5034c7e1bb)
+with built-in Unicode support for ext4 casefold, the tablet DTBs and ConfigFS
+for ADB and MTP. The 3.18 memory and battery patch does not apply to this kernel.
+Run `bash tools/restore-prebuilts.sh` before local builds. The moving kernel
+release must match the pinned SHA-256 in `tools/check-kernel.py`. If it changes,
+review the new release before updating the pin. Verify the resulting image
+with `python3 tools/check-kernel.py --recovery recovery.img`.
+
+**Untested on hardware.** Keep a copy of the previous recovery. On an already
+unlocked tablet, try temporary boot before considering installation. Check
+touch, brightness, USB, and the filesystem reported for /data. The old recovery
+userspace has not been validated for filesystem repairs or Android 15 encryption.
+Do not format or repair /data if it cannot be mounted. The 3.18 fallback
+[build 9](https://github.com/Dok-T/twrp_device_lenovo_X605F/releases/tag/twrp-build-9)
+does not support mounting ext4 with casefold.
 
 # TWRP device tree for Lenovo Smart Tab M10 wifi (TB-X605F)
 

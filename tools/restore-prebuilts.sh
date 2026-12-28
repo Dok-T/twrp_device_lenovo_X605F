@@ -8,9 +8,12 @@ trap 'rm -rf -- "$tmp"' EXIT
 git -C "$tmp" init -q
 git -C "$tmp" fetch --no-tags --depth=1 https://github.com/TeamWin/android_device_lenovo_X605F.git "$rev"
 test "$(git -C "$tmp" rev-parse FETCH_HEAD)" = "$rev"
-kernel=prebuilt/Image.gz-dtb
-# The fix below changes this file: start again from the original
-[[ ! -e $kernel ]] || rm -f -- "$kernel"
+# Only the recovery userspace comes from TeamWin. The 3.18 DTB fixes do
+# not apply to the independently built X605F 4.19 kernel.
+url=https://github.com/Dok-T/android_kernel_lenovo_X605F/releases/download/latest-4.19
+curl -fLSs --retry 4 --retry-all-errors "$url/Image.gz-dtb" -o "$tmp/Image.gz-dtb"
+python3 tools/check-kernel.py "$tmp/Image.gz-dtb"
+install -D -m 644 "$tmp/Image.gz-dtb" prebuilt/Image.gz-dtb
 while read -r sha file; do
   mkdir -p "$(dirname "$file")"
   if [[ ! -e "$file" ]]; then
@@ -20,7 +23,6 @@ while read -r sha file; do
   fi
   test "$(git hash-object "$file")" = "$sha" || { echo "Unexpected blob: $file"; exit 1; }
 done <<'FILES'
-7fdf239fbb77cb9649d351d51b42e7cc809f38dc prebuilt/Image.gz-dtb
 84507af1800155deecb9cdaaf3d6635b79ede2fb recovery/root/sbin/android.hardware.gatekeeper@1.0-service-qti
 f9185eaae65da6cd9ccf753f5e7a45f099092a20 recovery/root/sbin/android.hardware.keymaster@3.0-service-qti
 468a6688c123aebc7868a3cf3c4539c02fdca6d9 recovery/root/sbin/libicuuc.so
@@ -44,4 +46,3 @@ e47ce5a9490050db9f58e85c5bc6d32bc22b6ba2 recovery/root/vendor/lib64/libdrmfs.so
 0536bf6f12c5fe9b8f50095380b494d9cac8aa30 recovery/root/vendor/lib64/libsecureui.so
 f7d697ca5bd3b54474fec8c018c5ca75391655bc recovery/root/vendor/lib64/libssd.so
 FILES
-python3 tools/fix-kernel-dtb.py "$kernel"

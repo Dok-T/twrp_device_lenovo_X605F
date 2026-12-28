@@ -1,7 +1,7 @@
 name: TWRP build (X605F)
 on:
   push:
-    branches: [main, twrp]
+    branches: [twrp-4.19]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,8 +24,8 @@ jobs:
     needs: verify
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     concurrency:
-      group: build-X605F-twrp
-      cancel-in-progress: true
+      group: build-X605F-twrp-4.19
+      cancel-in-progress: false
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
@@ -94,7 +94,7 @@ jobs:
           mkdir -p device/lenovo/X605F
           rsync -a --exclude=.git --exclude=.github "$GITHUB_WORKSPACE/" device/lenovo/X605F/
           # Build number and commit shown by TWRP (version suffix), as LibreHU does, so that a flash can be checked
-          echo "TW_DEVICE_VERSION := X605F-b${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" >> device/lenovo/X605F/BoardConfig.mk
+          echo "TW_DEVICE_VERSION := X605F-k419-b${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" >> device/lenovo/X605F/BoardConfig.mk
           get_tree() {
             local dst=$1 repo=$2 rev=$3
             mkdir -p "$dst"
@@ -127,13 +127,7 @@ jobs:
           timeout -k 3m -s INT "$left" setarch "$(uname -m)" -R build/soong/soong_ui.bash --make-mode -j"$(nproc)" recoveryimage
           cd "$OUT_DIR/target/product/X605F"
           mkdir -p "$RUNNER_TEMP/flash"
-          test -s recovery.img && test "$(stat -c %s recovery.img)" -le 67108864 || exit 1
-          python3 - recovery.img <<'EOF'
-          import struct, sys
-          size = struct.unpack_from("<I", open(sys.argv[1], "rb").read(20), 16)[0]
-          print(f"Ramdisk: {size} bytes, end {0x83600000 + size:#x}")
-          sys.exit("The ramdisk has to end below 0x84500000" if size > 0xf00000 else 0)
-          EOF
+          python3 "$GITHUB_WORKSPACE/tools/check-kernel.py" --recovery recovery.img
           cp recovery.img "$RUNNER_TEMP/flash/twrp-X605F.img"
           cd "$RUNNER_TEMP/flash"
           sha256sum * > SHA256SUMS
@@ -174,12 +168,12 @@ jobs:
           (cd flash && sha256sum -c SHA256SUMS)
           {
             echo "Branch \`$BRANCH\`, commit $GITHUB_SHA."
-            echo "Version suffix shown by TWRP: \`X605F-b$GITHUB_RUN_NUMBER-${GITHUB_SHA::7}\`."
+            echo "Version suffix shown by TWRP: \`X605F-k419-b$GITHUB_RUN_NUMBER-${GITHUB_SHA::7}\`."
             echo
-            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the TeamWin prebuilt kernel (memory map corrected in its device trees)."
-            echo "Experimental: not tested on the tablet. Flashing needs an unlocked bootloader and a backup of the stock recovery."
+            echo "TWRP for the Lenovo Tab M10 TB-X605F, from the TeamWin android-9.0 device tree, with the standard X605F 4.19 r52 kernel (dc2d11d629)."
+            echo "Experimental, untested on hardware. Try temporary boot first with an already unlocked device. Back up your data and recovery. Do not format or repair data if mounting fails."
             echo
             echo "- \`twrp-X605F.img\`: recovery image. Check it with \`sha256sum -c SHA256SUMS\`."
           } > notes.md
           gh release create "twrp-build-$GITHUB_RUN_NUMBER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "TWRP X605F build $GITHUB_RUN_NUMBER ($BRANCH)" --notes-file notes.md flash/*
+            --title "TWRP X605F 4.19 r52 build $GITHUB_RUN_NUMBER ($BRANCH)" --notes-file notes.md flash/*
