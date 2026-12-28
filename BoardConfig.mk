@@ -115,6 +115,10 @@ TW_THEME := landscape_hdpi
 TW_ROTATION := 90
 RECOVERY_TOUCHSCREEN_SWAP_XY := true
 RECOVERY_TOUCHSCREEN_FLIP_Y := true
+# The panel shows 60 frames per second, TWRP draws 30 by default
+TW_FRAMERATE := 60
+# Drawing times in recovery.log, to remove once they are measured on the tablet
+TW_PRINT_RENDER_TIME := true
 
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_DEFAULT_BRIGHTNESS := 200

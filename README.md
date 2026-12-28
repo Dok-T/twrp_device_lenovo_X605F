@@ -10,7 +10,7 @@ The version suffix is `X605F-k419-b<run>-<commit>`. The original 3.18 builds
 remain on their own branches. No automatic installation.
 
 This branch keeps Omni twrp-9.0, TeamWin commonsys and the verified TeamWin
-userspace binaries. It uses the standard [4.19 r52 kernel](https://github.com/Dok-T/android_kernel_lenovo_X605F/commit/dc2d11d6293fa1d0c01ad8e0b834fe5034c7e1bb)
+userspace binaries. It uses the standard [4.19 r53 kernel](https://github.com/Dok-T/android_kernel_lenovo_X605F/commit/b22a728b6b39a4882e9daad8592f2a6d660d24db)
 with built-in Unicode support for ext4 casefold, the tablet DTBs and ConfigFS
 for ADB and MTP. The 3.18 memory and battery patch does not apply to this kernel.
 Run `bash tools/restore-prebuilts.sh` before local builds. The moving kernel

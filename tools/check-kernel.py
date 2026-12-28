@@ -7,9 +7,9 @@ import struct
 import sys
 import zlib
 
-# Dok-T/android_kernel_lenovo_X605F 4.19, dc2d11d6293fa1d0c01ad8e0b834fe5034c7e1bb.
+# Dok-T/android_kernel_lenovo_X605F 4.19, b22a728b6b39a4882e9daad8592f2a6d660d24db.
 # latest-4.19 moves. Never silently pick up a new kernel or an overclock build.
-KERNEL = "93d9a3f04a66e59142a46805e44fae6139ddcf21f67ef9ca8f337d208780c848"
+KERNEL = "f48fa949f8eeb76aec6ea8a0fd7d9cc4f68daa27615807ac893598680580875c"
 DTBS = [
     ("sda450-x605f", "defaa71ba2c0619cf7b72e915fecadeb9e91904f3249c97e46d88f48c9a3fad1"),
     ("sdm450-x605l", "4ea2a588dd4879f460a48052520a0adc790f6e6f72d818af2502b0de8c0525b8"),
@@ -22,7 +22,7 @@ def check(ok, message):
 
 
 def check_kernel(data):
-    check(hashlib.sha256(data).hexdigest() == KERNEL, "expected standard 4.19 r52 Image.gz-dtb")
+    check(hashlib.sha256(data).hexdigest() == KERNEL, "expected standard 4.19 r53 Image.gz-dtb")
     stream = zlib.decompressobj(31)
     kernel = stream.decompress(data)
     check(stream.eof and kernel[56:60] == b"ARM\x64", "invalid ARM64 image")
@@ -39,7 +39,7 @@ def check_kernel(data):
         check(hashlib.sha256(trees[:length]).hexdigest() == digest, "unexpected DTB: " + name)
         trees = trees[length:]
     check(not trees, "extra kernel data")
-    print(f"4.19 r52: {len(data)} bytes, kernel end {end:#x}, both device trees verified")
+    print(f"4.19 r53: {len(data)} bytes, kernel end {end:#x}, both device trees verified")
 
 
 def check_recovery(data):

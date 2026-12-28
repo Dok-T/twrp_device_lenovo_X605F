@@ -1,0 +1,60 @@
+Date: Mon, 28 Dec 2026 18:10:12 +0000
+Subject: [PATCH] Make the frame rate configurable
+
+TW_FRAMERATE, as in later versions of TWRP ("gui: Make framerate configurable",
+5d3e488), 30 when it is not set. TW_PRINT_RENDER_TIME turns on the drawing times
+that gui.cpp can already write in recovery.log.
+
+---
+--- a/gui/Android.mk
++++ b/gui/Android.mk
+@@ -82,6 +82,15 @@ endif
+ ifeq ($(TW_OEM_BUILD), true)
+     LOCAL_CFLAGS += -DTW_OEM_BUILD
+ endif
++# Frames per second of the interface, as in later versions of TWRP
++ifeq ($(TW_FRAMERATE),)
++    TW_FRAMERATE := 30
++endif
++LOCAL_CFLAGS += -DTW_FRAMERATE=$(TW_FRAMERATE)
++# Write the drawing time of each frame in recovery.log
++ifeq ($(TW_PRINT_RENDER_TIME),true)
++    LOCAL_CFLAGS += -DPRINT_RENDER_TIME
++endif
+ ifneq ($(TW_X_OFFSET),)
+     LOCAL_CFLAGS += -DTW_X_OFFSET=$(TW_X_OFFSET)
+ endif
+--- a/gui/animation.cpp
++++ b/gui/animation.cpp
+@@ -126,7 +126,7 @@ int GUIAnimation::Update(void)
+ 	if (mLoop == -2)		return 0;
+ 
+ 	// Determine if we need the next frame yet...
+-	if (++mUpdateCount > 30 / mFPS)
++	if (++mUpdateCount > TW_FRAMERATE / mFPS)
+ 	{
+ 		mUpdateCount = 0;
+ 		if (++mFrame >= mAnimation->GetResourceCount())
+--- a/gui/gui.cpp
++++ b/gui/gui.cpp
+@@ -506,7 +506,7 @@ static void ors_command_read()
+ 
+ // Get and dispatch input events until it's time to draw the next frame
+ // This special function will return immediately the first time, but then
+-// always returns 1/30th of a second (or immediately if called later) from
++// always returns 1/TW_FRAMERATE of a second (or immediately if called later) from
+ // the last time it was called
+ static void loopTimer(int input_timeout_ms)
+ {
+@@ -528,9 +528,9 @@ static void loopTimer(int input_timeout_ms)
+ 
+ 		timespec diff = TWFunc::timespec_diff(lastCall, curTime);
+ 
+-		// This is really 2 or 30 times per second
++		// This is really 2 or TW_FRAMERATE times per second
+ 		// As long as we get events, increase the timeout so we can catch up with input
+-		long timeout = got_event ? 500000000 : 33333333;
++		long timeout = got_event ? 500000000 : 1000000000 / TW_FRAMERATE;
+ 
+ 		if (diff.tv_sec || diff.tv_nsec > timeout)
+ 		{
