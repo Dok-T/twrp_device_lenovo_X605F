@@ -34,7 +34,8 @@ mkdir -p "$(dirname "$out")"
 "$bin/llvm-strip" -o "$out" e2fsck/e2fsck
 chmod 755 "$out"
 # Only what the recovery has: its linker and the libraries of the C library
-"$bin/llvm-readelf" -l "$out" | grep -q 'interpreter: /sbin/linker64\]'
+# (no grep -q: it stops at the first match, and an LLVM tool that is still writing then exits with 74)
+"$bin/llvm-readelf" -l "$out" | grep 'interpreter: /sbin/linker64\]' >/dev/null
 ! "$bin/llvm-readelf" -d "$out" | grep NEEDED | grep -vE '\[(libc|libm|libdl)\.so\]' || { echo "e2fsck needs other libraries" >&2; exit 1; }
 grep -aq '1\.47\.2' "$out"
 ls -l "$out"
